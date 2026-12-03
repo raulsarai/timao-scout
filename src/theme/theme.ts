@@ -1,0 +1,48 @@
+export const theme = {
+  colors: {
+    surface: '#0D0D0F',
+    onSurface: '#F5F5F7',
+    surfaceContainer: '#18181C',
+    surfaceContainerHigh: '#222228',
+    onSurfaceVariant: '#A1A1AA',
+    outline: '#27272E',
+    outlineStrong: '#3F3F46',
+    primary: '#FFFFFF',
+    onPrimary: '#0D0D0F',
+    secondary: '#D4AF37',
+    onSecondary: '#0D0D0F',
+    playerA: '#FFFFFF',
+    playerB: '#D4AF37',
+    goldBadgeBg: '#232018',
+    goldBadgeText: '#D4AF37',
+    contextualAlert: '#3F3F46',
+    onContextualAlert: '#F5F5F7',
+    scrim: '#000000',
+    danger: '#EF4444',
+  },
+  fonts: {
+    heading: 'SpaceGrotesk_700Bold',
+    headingSemiBold: 'SpaceGrotesk_600SemiBold',
+    body: 'Inter_400Regular',
+    bodyMedium: 'Inter_500Medium',
+    bodySemiBold: 'Inter_600SemiBold',
+    bodyBold: 'Inter_700Bold',
+  },
+  spacing: {
+    xs: 4,
+    sm: 8,
+    md: 12,
+    lg: 16,
+    xl: 24,
+  },
+  radii: {
+    sm: 8,
+    default: 12,
+    md: 16,
+    lg: 20,
+    xl: 24,
+    pill: 9999,
+  },
+} as const;
+
+export type AppTheme = typeof theme;

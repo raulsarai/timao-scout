@@ -1,40 +1,37 @@
 import { Link, Stack } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import styled from 'styled-components/native';
 
-import { Text, View } from '@/components/Themed';
+const Container = styled.SafeAreaView`
+  flex: 1;
+  background-color: ${({ theme }) => theme.colors.surface};
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+`;
+
+const Title = styled.Text`
+  color: ${({ theme }) => theme.colors.onSurface};
+  font-family: ${({ theme }) => theme.fonts.heading};
+  font-size: 20px;
+  margin-bottom: 12px;
+`;
+
+const LinkText = styled.Text`
+  color: ${({ theme }) => theme.colors.playerB};
+  font-family: ${({ theme }) => theme.fonts.bodySemiBold};
+  font-size: 14px;
+`;
 
 export default function NotFoundScreen() {
   return (
     <>
-      <Stack.Screen options={{ title: 'Oops!' }} />
-      <View style={styles.container}>
-        <Text style={styles.title}>This screen doesn't exist.</Text>
-
-        <Link href="/" style={styles.link}>
-          <Text style={styles.linkText}>Go to home screen!</Text>
+      <Stack.Screen options={{ title: 'Não encontrado' }} />
+      <Container>
+        <Title>Tela não encontrada</Title>
+        <Link href="/">
+          <LinkText>Voltar para a Arena</LinkText>
         </Link>
-      </View>
+      </Container>
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  link: {
-    marginTop: 15,
-    paddingVertical: 15,
-  },
-  linkText: {
-    fontSize: 14,
-    color: '#2e78b7',
-  },
-});
