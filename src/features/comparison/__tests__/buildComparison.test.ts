@@ -377,4 +377,131 @@ describe('buildComparison - 14 cenários críticos obrigatórios', () => {
       })
     ).toThrow(DuplicatePlayerComparisonError);
   });
+
+  it('gera 6 eixos hexagonais para goleiros com nomenclatura Sem Vazar', () => {
+    const cassio = createPlayer(
+      '00000000-0000-0000-0000-000000000101',
+      'Cássio',
+      'GK',
+      {
+        matches: 712,
+        clean_sheets: 297,
+        goals_conceded: 625,
+        saves: 1980,
+        penalties_saved: 32,
+      },
+      9
+    );
+    const ronaldo = createPlayer(
+      '00000000-0000-0000-0000-000000000102',
+      'Ronaldo G.',
+      'GK',
+      {
+        matches: 602,
+        clean_sheets: 218,
+        goals_conceded: 598,
+        saves: 1620,
+        penalties_saved: 27,
+      },
+      5
+    );
+
+    const result = buildComparison({
+      playerA: cassio,
+      playerB: ronaldo,
+      scale: 'absolute',
+      scopeA: 'career',
+      scopeB: 'career',
+      metricDefinitions: METRICS,
+      benchmarks: BENCHMARKS,
+    });
+
+    expect(result.radar.isVisible).toBe(true);
+    expect(result.radar.axes).toHaveLength(6);
+    expect(result.radar.axes.map((a) => a.shortLabel)).toEqual([
+      'Jogos',
+      'Sem Vazar',
+      'Gols Sof.',
+      'Defesas',
+      'Pên. Def.',
+      'Títulos',
+    ]);
+  });
+
+  it('gera 6 eixos hexagonais para jogadores de linha (DF, MF e FW)', () => {
+    const garro = createPlayer(
+      '00000000-0000-0000-0000-000000000201',
+      'Garro',
+      'MF',
+      { matches: 88, goals: 19, assists: 24 },
+      1
+    );
+    const marcelinho = createPlayer(
+      '00000000-0000-0000-0000-000000000202',
+      'Marcelinho',
+      'MF',
+      { matches: 433, goals: 206, assists: 132 },
+      8
+    );
+
+    const mfResult = buildComparison({
+      playerA: garro,
+      playerB: marcelinho,
+      scale: 'absolute',
+      scopeA: 'career',
+      scopeB: 'career',
+      metricDefinitions: METRICS,
+      benchmarks: BENCHMARKS,
+    });
+
+    expect(mfResult.radar.isVisible).toBe(true);
+    expect(mfResult.radar.axes).toHaveLength(6);
+    expect(mfResult.radar.axes.map((a) => a.shortLabel)).toEqual([
+      'Jogos',
+      'Gols',
+      'Assist.',
+      'Part. Gols',
+      'Aproveit.',
+      'Títulos',
+    ]);
+  });
+
+  it('habilita radar universal de 6 eixos para posicoes diferentes', () => {
+    const cassio = createPlayer(
+      '00000000-0000-0000-0000-000000000101',
+      'Cássio',
+      'GK',
+      { matches: 712, minutes: 63850, finals_played: 14 },
+      9
+    );
+    const ronaldoF = createPlayer(
+      '00000000-0000-0000-0000-000000000301',
+      'Ronaldo F.',
+      'FW',
+      { matches: 69, minutes: 5420, finals_played: 4 },
+      2
+    );
+
+    const result = buildComparison({
+      playerA: cassio,
+      playerB: ronaldoF,
+      scale: 'absolute',
+      scopeA: 'career',
+      scopeB: 'career',
+      metricDefinitions: METRICS,
+      benchmarks: BENCHMARKS,
+    });
+
+    expect(result.mode).toBe('cross_position');
+    expect(result.radar.isVisible).toBe(true);
+    expect(result.radar.axes).toHaveLength(6);
+    expect(result.radar.axes.map((a) => a.shortLabel)).toEqual([
+      'Jogos',
+      'Minutos',
+      'Títulos',
+      'Finais',
+      'Aproveit.',
+      'Cartões/J',
+    ]);
+  });
 });

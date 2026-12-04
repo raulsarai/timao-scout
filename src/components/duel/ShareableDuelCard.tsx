@@ -1,6 +1,7 @@
-import styled from 'styled-components/native';
+import Svg, { Line, Polygon } from 'react-native-svg';
+import styled, { useTheme } from 'styled-components/native';
 import { PlayerAvatar } from '@/components/common/PlayerAvatar';
-import { Player, Position, ScopeSelection } from '@/features/catalog/schemas';
+import { Player, ScopeSelection } from '@/features/catalog/schemas';
 import { ComparisonResult, POSITION_LABELS } from '@/features/comparison/types';
 
 interface ShareableDuelCardProps {
@@ -11,138 +12,196 @@ interface ShareableDuelCardProps {
   comparison: ComparisonResult;
 }
 
-const CARD_4_5_METRICS: Record<Position, string[]> = {
-  GK: ['matches', 'clean_sheets', 'goals_conceded_per_match', 'penalties_saved'],
-  DF: ['matches', 'clean_sheets', 'goals', 'yellow_cards_per_match'],
-  MF: ['matches', 'goals', 'assists', 'goals_per_90'],
-  FW: ['matches', 'goals', 'assists', 'goals_per_match'],
-};
-
 const Poster = styled.View`
-  width: 100%;
+  width: 340px;
   aspect-ratio: 0.8;
-  background-color: ${({ theme }) => theme.colors.surface};
-  border-radius: ${({ theme }) => theme.radii.lg}px;
+  background-color: ${({ theme }) => theme.colors.surfaceContainer};
+  border-radius: ${({ theme }) => theme.radii.xl}px;
   border-width: 1px;
   border-color: ${({ theme }) => theme.colors.outlineStrong};
-  padding: 20px;
+  padding: 18px;
   justify-content: space-between;
+  overflow: hidden;
 `;
 
-const TopHeader = styled.View`
+const TopBar = styled.View`
   flex-direction: row;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  border-bottom-width: 1px;
+  border-bottom-color: ${({ theme }) => theme.colors.outline};
+  padding-bottom: 10px;
 `;
 
-const Brand = styled.Text`
+const BrandLabel = styled.Text`
   color: ${({ theme }) => theme.colors.onSurface};
   font-family: ${({ theme }) => theme.fonts.heading};
-  font-size: 16px;
-`;
-
-const TagPill = styled.View`
-  padding: 4px 10px;
-  border-radius: ${({ theme }) => theme.radii.pill}px;
-  background-color: ${({ theme }) => theme.colors.goldBadgeBg};
-  border-width: 1px;
-  border-color: ${({ theme }) => theme.colors.playerB};
-`;
-
-const TagText = styled.Text`
-  color: ${({ theme }) => theme.colors.goldBadgeText};
-  font-family: ${({ theme }) => theme.fonts.bodySemiBold};
   font-size: 11px;
+  letter-spacing: 1.2px;
 `;
 
-const VersusRow = styled.View`
+const GoldDot = styled.View`
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background-color: ${({ theme }) => theme.colors.secondary};
+`;
+
+const PlayersRow = styled.View`
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  margin-vertical: 12px;
+  padding-top: 4px;
 `;
 
 const PlayerColumn = styled.View`
   flex: 1;
   align-items: center;
+  gap: 4px;
 `;
 
-const PlayerName = styled.Text`
-  color: ${({ theme }) => theme.colors.onSurface};
+const PlayerName = styled.Text<{ $slot: 'A' | 'B' }>`
+  color: ${({ theme, $slot }) =>
+    $slot === 'A' ? theme.colors.primary : theme.colors.secondary};
   font-family: ${({ theme }) => theme.fonts.heading};
-  font-size: 15px;
-  margin-top: 8px;
+  font-size: 12px;
   text-align: center;
 `;
 
-const ScopeLabel = styled.Text`
+const ScopeTag = styled.Text`
   color: ${({ theme }) => theme.colors.onSurfaceVariant};
   font-family: ${({ theme }) => theme.fonts.body};
-  font-size: 11px;
-  margin-top: 2px;
+  font-size: 10px;
+`;
+
+const VsPill = styled.View`
+  padding: 6px 12px;
+  border-radius: ${({ theme }) => theme.radii.pill}px;
+  background-color: ${({ theme }) => theme.colors.surface};
+  border-width: 1px;
+  border-color: ${({ theme }) => theme.colors.outlineStrong};
 `;
 
 const VsText = styled.Text`
-  color: ${({ theme }) => theme.colors.onSurfaceVariant};
+  color: ${({ theme }) => theme.colors.onSurface};
   font-family: ${({ theme }) => theme.fonts.heading};
   font-size: 14px;
-  margin-horizontal: 8px;
 `;
 
-const MetricsBox = styled.View`
-  background-color: ${({ theme }) => theme.colors.surfaceContainer};
-  border-radius: ${({ theme }) => theme.radii.md}px;
+const MiniRadarBox = styled.View`
+  align-items: center;
+  justify-content: center;
+`;
+
+const StatsGrid = styled.View`
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+`;
+
+const StatCell = styled.View`
+  width: 48.5%;
+  background-color: ${({ theme }) => theme.colors.surface};
+  border-radius: ${({ theme }) => theme.radii.sm}px;
   border-width: 1px;
   border-color: ${({ theme }) => theme.colors.outline};
-  padding: 12px;
-`;
-
-const MetricLine = styled.View`
+  padding: 7px 10px;
   flex-direction: row;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  padding-vertical: 7px;
-  border-bottom-width: 1px;
-  border-bottom-color: ${({ theme }) => theme.colors.outline};
 `;
 
-const MetricVal = styled.Text<{ $slot: 'A' | 'B' }>`
-  color: ${({ theme, $slot }) =>
-    $slot === 'A' ? theme.colors.playerA : theme.colors.playerB};
-  font-family: ${({ theme }) => theme.fonts.heading};
-  font-size: 15px;
-  width: 28%;
-  text-align: ${({ $slot }) => ($slot === 'A' ? 'left' : 'right')};
-`;
-
-const MetricName = styled.Text`
+const StatLabel = styled.Text`
   color: ${({ theme }) => theme.colors.onSurfaceVariant};
-  font-family: ${({ theme }) => theme.fonts.bodyMedium};
-  font-size: 12px;
+  font-family: ${({ theme }) => theme.fonts.body};
+  font-size: 11px;
   flex: 1;
-  text-align: center;
 `;
 
-const Footer = styled.View`
-  border-top-width: 1px;
-  border-top-color: ${({ theme }) => theme.colors.outline};
-  padding-top: 10px;
-  align-items: center;
+const StatValueRow = styled.View`
+  flex-direction: row;
+  align-items: baseline;
+  gap: 3px;
 `;
 
-const FooterText = styled.Text`
+const ValA = styled.Text`
+  color: ${({ theme }) => theme.colors.primary};
+  font-family: ${({ theme }) => theme.fonts.heading};
+  font-size: 12px;
+`;
+
+const ValX = styled.Text`
   color: ${({ theme }) => theme.colors.onSurfaceVariant};
   font-family: ${({ theme }) => theme.fonts.body};
   font-size: 10px;
+`;
+
+const ValB = styled.Text`
+  color: ${({ theme }) => theme.colors.secondary};
+  font-family: ${({ theme }) => theme.fonts.heading};
+  font-size: 12px;
+`;
+
+const RoleColumns = styled.View`
+  flex-direction: row;
+  gap: 8px;
+`;
+
+const RoleCard = styled.View<{ $slot: 'A' | 'B' }>`
+  flex: 1;
+  background-color: ${({ theme }) => theme.colors.surface};
+  border-radius: ${({ theme }) => theme.radii.md}px;
+  border-width: 1px;
+  border-color: ${({ $slot }) =>
+    $slot === 'A' ? 'rgba(255, 255, 255, 0.3)' : 'rgba(212, 175, 55, 0.3)'};
+  padding: 8px 10px;
+  gap: 4px;
+`;
+
+const RoleTitle = styled.Text<{ $slot: 'A' | 'B' }>`
+  color: ${({ theme, $slot }) =>
+    $slot === 'A' ? theme.colors.primary : theme.colors.secondary};
+  font-family: ${({ theme }) => theme.fonts.bodySemiBold};
+  font-size: 10px;
+  text-transform: uppercase;
+`;
+
+const RoleRow = styled.View`
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+`;
+
+const RoleMetric = styled.Text`
+  color: ${({ theme }) => theme.colors.onSurfaceVariant};
+  font-family: ${({ theme }) => theme.fonts.body};
+  font-size: 10px;
+`;
+
+const RoleStat = styled.Text<{ $slot: 'A' | 'B' }>`
+  color: ${({ theme, $slot }) =>
+    $slot === 'A' ? theme.colors.primary : theme.colors.secondary};
+  font-family: ${({ theme }) => theme.fonts.heading};
+  font-size: 11px;
+`;
+
+const FooterBox = styled.View`
+  border-top-width: 1px;
+  border-top-color: ${({ theme }) => theme.colors.outline};
+  padding-top: 8px;
+  align-items: center;
+`;
+
+const FooterCallout = styled.Text`
+  color: ${({ theme }) => theme.colors.onSurface};
+  font-family: ${({ theme }) => theme.fonts.heading};
+  font-size: 13px;
   text-align: center;
 `;
 
-const DeepLinkText = styled.Text`
-  color: ${({ theme }) => theme.colors.playerB};
-  font-family: ${({ theme }) => theme.fonts.bodyMedium};
-  font-size: 10px;
-  margin-top: 2px;
-`;
+function formatScopeLabel(scope: ScopeSelection): string {
+  return scope === 'career' ? 'Carreira' : `Temporada ${scope}`;
+}
 
 export function ShareableDuelCard({
   playerA,
@@ -151,117 +210,187 @@ export function ShareableDuelCard({
   scopeB,
   comparison,
 }: ShareableDuelCardProps) {
+  const theme = useTheme();
   const nameA = playerA.nickname ?? playerA.name;
   const nameB = playerB.nickname ?? playerB.name;
-  const scopeTextA = scopeA === 'career' ? 'Carreira' : `Temp. ${scopeA}`;
-  const scopeTextB = scopeB === 'career' ? 'Carreira' : `Temp. ${scopeB}`;
-  const isCross = comparison.mode === 'cross_position';
+  const shirtA = playerA.shirt_number ? ` #${playerA.shirt_number}` : '';
+  const shirtB = playerB.shirt_number ? ` #${playerB.shirt_number}` : '';
+  const isSamePosition = comparison.mode === 'same_position';
 
-  const samePosKeys = CARD_4_5_METRICS[playerA.position];
-  const samePosRows = samePosKeys
-    .map((key) => comparison.headToHeadRows.find((r) => r.metricKey === key))
-    .filter((r): r is NonNullable<typeof r> => Boolean(r));
+  const renderMiniRadar = () => {
+    if (!comparison.radar.isVisible || comparison.radar.axes.length < 6) {
+      return null;
+    }
 
-  const fallbackRows =
-    samePosRows.length > 0 ? samePosRows : comparison.headToHeadRows.slice(0, 4);
+    const axes = comparison.radar.axes.slice(0, 6);
+    const cx = 80;
+    const cy = 54;
+    const maxR = 42;
+    const getPt = (idx: number, score: number) => {
+      const angle = (Math.PI * 2 * idx) / 6 - Math.PI / 2;
+      const r = (Math.min(100, Math.max(10, score)) / 100) * maxR;
+      return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`;
+    };
 
-  const deepLink = `timaoscout://compare?a=${playerA.slug}&b=${playerB.slug}&mode=${comparison.scale}&sa=${scopeA}&sb=${scopeB}`;
+    const outerHex = axes.map((_, i) => getPt(i, 100)).join(' ');
+    const innerHex = axes.map((_, i) => getPt(i, 50)).join(' ');
+    const polyA = axes.map((a, i) => getPt(i, a.scoreA)).join(' ');
+    const polyB = axes.map((a, i) => getPt(i, a.scoreB)).join(' ');
+
+    return (
+      <MiniRadarBox>
+        <Svg width={160} height={108} viewBox="0 0 160 108">
+          <Polygon
+            points={outerHex}
+            fill="none"
+            stroke={theme.colors.outlineStrong}
+            strokeWidth={1}
+          />
+          <Polygon
+            points={innerHex}
+            fill="none"
+            stroke={theme.colors.outline}
+            strokeWidth={1}
+          />
+          {axes.map((axis, i) => {
+            const angle = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+            return (
+              <Line
+                key={axis.metricKey}
+                x1={cx}
+                y1={cy}
+                x2={cx + maxR * Math.cos(angle)}
+                y2={cy + maxR * Math.sin(angle)}
+                stroke={theme.colors.outline}
+                strokeWidth={1}
+              />
+            );
+          })}
+          <Polygon
+            points={polyB}
+            fill="rgba(212, 175, 55, 0.18)"
+            stroke={theme.colors.secondary}
+            strokeWidth={1.75}
+            strokeDasharray="4,2"
+          />
+          <Polygon
+            points={polyA}
+            fill="rgba(255, 255, 255, 0.2)"
+            stroke={theme.colors.primary}
+            strokeWidth={1.75}
+          />
+        </Svg>
+      </MiniRadarBox>
+    );
+  };
+
+  const highlightRows = comparison.headToHeadRows.slice(0, 4);
 
   return (
     <Poster>
-      <TopHeader>
-        <Brand>TIMÃO SCOUT</Brand>
-        <TagPill>
-          <TagText>{isCross ? 'Contextual' : POSITION_LABELS[playerA.position]}</TagText>
-        </TagPill>
-      </TopHeader>
+      <TopBar>
+        <BrandLabel>
+          {isSamePosition
+            ? 'TIMÃO SCOUT • DUELO DE BAR'
+            : 'TIMÃO SCOUT • COMPARAÇÃO CONTEXTUAL'}
+        </BrandLabel>
+        <GoldDot />
+      </TopBar>
 
-      <VersusRow>
+      <PlayersRow>
         <PlayerColumn>
-          <PlayerAvatar shirtNumber={playerA.shirt_number} slot="A" size={52} />
-          <PlayerName numberOfLines={1}>{nameA}</PlayerName>
-          <ScopeLabel>
-            {playerA.position} • {scopeTextA}
-          </ScopeLabel>
+          <PlayerAvatar
+            shirtNumber={playerA.shirt_number}
+            slot="A"
+            size={48}
+          />
+          <PlayerName $slot="A" numberOfLines={1}>
+            {nameA}
+            {shirtA}
+          </PlayerName>
+          <ScopeTag>{formatScopeLabel(scopeA)}</ScopeTag>
         </PlayerColumn>
-        <VsText>VS</VsText>
+
+        <VsPill>
+          <VsText>VS</VsText>
+        </VsPill>
+
         <PlayerColumn>
-          <PlayerAvatar shirtNumber={playerB.shirt_number} slot="B" size={52} />
-          <PlayerName numberOfLines={1}>{nameB}</PlayerName>
-          <ScopeLabel>
-            {playerB.position} • {scopeTextB}
-          </ScopeLabel>
+          <PlayerAvatar
+            shirtNumber={playerB.shirt_number}
+            slot="B"
+            size={48}
+          />
+          <PlayerName $slot="B" numberOfLines={1}>
+            {nameB}
+            {shirtB}
+          </PlayerName>
+          <ScopeTag>{formatScopeLabel(scopeB)}</ScopeTag>
         </PlayerColumn>
-      </VersusRow>
+      </PlayersRow>
 
-      <MetricsBox>
-        {isCross && comparison.crossPositionData ? (
-          <>
-            <MetricLine>
-              <MetricVal $slot="A" style={{ fontVariant: ['tabular-nums'] }}>
-                {comparison.crossPositionData.clubImpact.matchesA ?? '—'}
-              </MetricVal>
-              <MetricName>Jogos Oficiais</MetricName>
-              <MetricVal $slot="B" style={{ fontVariant: ['tabular-nums'] }}>
-                {comparison.crossPositionData.clubImpact.matchesB ?? '—'}
-              </MetricVal>
-            </MetricLine>
-            <MetricLine>
-              <MetricVal $slot="A" style={{ fontVariant: ['tabular-nums'] }}>
-                {comparison.titlesComparison.countA}
-              </MetricVal>
-              <MetricName>Títulos</MetricName>
-              <MetricVal $slot="B" style={{ fontVariant: ['tabular-nums'] }}>
-                {comparison.titlesComparison.countB}
-              </MetricVal>
-            </MetricLine>
-            <MetricLine>
-              <MetricVal $slot="A" style={{ fontVariant: ['tabular-nums'] }}>
-                {comparison.crossPositionData.roleScoutA[0]?.formattedA ?? '—'}
-              </MetricVal>
-              <MetricName>
-                {comparison.crossPositionData.roleScoutA[0]?.shortLabel ?? 'Papel A'} /{' '}
-                {comparison.crossPositionData.roleScoutB[0]?.shortLabel ?? 'Papel B'}
-              </MetricName>
-              <MetricVal $slot="B" style={{ fontVariant: ['tabular-nums'] }}>
-                {comparison.crossPositionData.roleScoutB[0]?.formattedB ?? '—'}
-              </MetricVal>
-            </MetricLine>
-            <MetricLine style={{ borderBottomWidth: 0 }}>
-              <MetricVal $slot="A" style={{ fontVariant: ['tabular-nums'] }}>
-                {comparison.crossPositionData.roleScoutA[1]?.formattedA ?? '—'}
-              </MetricVal>
-              <MetricName>
-                {comparison.crossPositionData.roleScoutA[1]?.shortLabel ?? 'Scout A'} /{' '}
-                {comparison.crossPositionData.roleScoutB[1]?.shortLabel ?? 'Scout B'}
-              </MetricName>
-              <MetricVal $slot="B" style={{ fontVariant: ['tabular-nums'] }}>
-                {comparison.crossPositionData.roleScoutB[1]?.formattedB ?? '—'}
-              </MetricVal>
-            </MetricLine>
-          </>
-        ) : (
-          fallbackRows.map((row, index) => (
-            <MetricLine
-              key={row.metricKey}
-              style={index === fallbackRows.length - 1 ? { borderBottomWidth: 0 } : undefined}
-            >
-              <MetricVal $slot="A" style={{ fontVariant: ['tabular-nums'] }}>
-                {row.formattedA}
-              </MetricVal>
-              <MetricName>{row.shortLabel}</MetricName>
-              <MetricVal $slot="B" style={{ fontVariant: ['tabular-nums'] }}>
-                {row.formattedB}
-              </MetricVal>
-            </MetricLine>
-          ))
-        )}
-      </MetricsBox>
+      {renderMiniRadar()}
 
-      <Footer>
-        <FooterText>Fonte: {comparison.sources.sourceA}</FooterText>
-        <DeepLinkText numberOfLines={1}>{deepLink}</DeepLinkText>
-      </Footer>
+      {isSamePosition ? (
+        <StatsGrid>
+          {highlightRows.map((row) => (
+            <StatCell key={row.metricKey}>
+              <StatLabel numberOfLines={1}>{row.shortLabel}</StatLabel>
+              <StatValueRow>
+                <ValA style={{ fontVariant: ['tabular-nums'] }}>
+                  {row.formattedA}
+                </ValA>
+                <ValX>x</ValX>
+                <ValB style={{ fontVariant: ['tabular-nums'] }}>
+                  {row.formattedB}
+                </ValB>
+              </StatValueRow>
+            </StatCell>
+          ))}
+        </StatsGrid>
+      ) : (
+        <RoleColumns>
+          <RoleCard $slot="A">
+            <RoleTitle $slot="A">
+              {POSITION_LABELS[playerA.position]}
+            </RoleTitle>
+            {(comparison.crossPositionData?.roleScoutA ?? [])
+              .slice(0, 3)
+              .map((row) => (
+                <RoleRow key={row.metricKey}>
+                  <RoleMetric numberOfLines={1}>{row.shortLabel}</RoleMetric>
+                  <RoleStat $slot="A" style={{ fontVariant: ['tabular-nums'] }}>
+                    {row.formattedA}
+                  </RoleStat>
+                </RoleRow>
+              ))}
+          </RoleCard>
+
+          <RoleCard $slot="B">
+            <RoleTitle $slot="B">
+              {POSITION_LABELS[playerB.position]}
+            </RoleTitle>
+            {(comparison.crossPositionData?.roleScoutB ?? [])
+              .slice(0, 3)
+              .map((row) => (
+                <RoleRow key={row.metricKey}>
+                  <RoleMetric numberOfLines={1}>{row.shortLabel}</RoleMetric>
+                  <RoleStat $slot="B" style={{ fontVariant: ['tabular-nums'] }}>
+                    {row.formattedB}
+                  </RoleStat>
+                </RoleRow>
+              ))}
+          </RoleCard>
+        </RoleColumns>
+      )}
+
+      <FooterBox>
+        <FooterCallout>
+          {isSamePosition
+            ? 'Quem foi mais decisivo pelo Timão?'
+            : 'Longevidade histórica ou impacto imediato?'}
+        </FooterCallout>
+      </FooterBox>
     </Poster>
   );
 }

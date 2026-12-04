@@ -8,6 +8,7 @@ import { DataSourcePill } from '@/components/common/DataSourcePill';
 import { ComparisonRadar } from '@/components/duel/ComparisonRadar';
 import { CrossPositionSection } from '@/components/duel/CrossPositionSection';
 import { CrossPositionTabs } from '@/components/duel/CrossPositionTabs';
+import { DuelSummaryCard } from '@/components/duel/DuelSummaryCard';
 import { HeadToHeadBar } from '@/components/duel/HeadToHeadBar';
 import { InsightBadge } from '@/components/duel/InsightBadge';
 import { PlayerDuelCard } from '@/components/duel/PlayerDuelCard';
@@ -22,7 +23,6 @@ import { buildComparison } from '@/features/comparison/buildComparison';
 import { DeterministicBadge } from '@/features/comparison/types';
 import { useDuelStore } from '@/store/useDuelStore';
 import { useSavedDuelsStore } from '@/store/useSavedDuelsStore';
-import { DuelSummaryCard } from '@/components/duel/DuelSummaryCard';
 
 const SafeContainer = styled(SafeAreaView)`
   flex: 1;
@@ -389,7 +389,7 @@ export default function ArenaScreen() {
                   color={theme.colors.secondary}
                 />
                 <ContextText>
-                  Posições diferentes — comparação contextual, sem radar direto.
+                  Posições diferentes — radar universal por impacto e eficiência no clube.
                 </ContextText>
               </ContextBanner>
               <CrossPositionTabs
@@ -423,13 +423,8 @@ export default function ArenaScreen() {
               axes={comparison.radar.axes}
               nameA={nameA}
               nameB={nameB}
-              title={
-                isBothSeason
-                  ? `Radar de Temporada (${scopeA} x ${scopeB})`
-                  : scale === 'per90'
-                    ? "Eficiência por 90' (0–100)"
-                    : 'Radar Individual (0–100)'
-              }
+              title={comparison.radar.title}
+              subtitle={comparison.radar.subtitle}
               accessibilitySummary={comparison.radar.accessibilitySummary}
               onPressInfo={() => {
                 setSelectedBadge(null);

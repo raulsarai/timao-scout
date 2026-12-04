@@ -41,7 +41,7 @@ export function evaluateDeterministicBadges(
         category: 'individual',
         playerSlot: csWinner,
         metricKey: 'clean_sheets',
-        ruleDescription: 'Líder em jogos sem sofrer gols (clean sheets), com mínimo de 20 jogos para ambos.',
+        ruleDescription: 'Líder em jogos sem vazar, com mínimo de 20 jogos para ambos.',
       });
     }
 

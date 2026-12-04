@@ -67,6 +67,8 @@ export interface RadarAxis {
   scoreB: number;
   rawA: number;
   rawB: number;
+  formattedA: string;
+  formattedB: string;
 }
 
 export interface DeterministicBadge {
@@ -97,6 +99,8 @@ export interface ComparisonResult {
       | 'hybrid_absolute'
       | 'insufficient_metrics'
       | null;
+    title: string;
+    subtitle?: string;
     axes: RadarAxis[];
     accessibilitySummary: string;
   };

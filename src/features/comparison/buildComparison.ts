@@ -25,6 +25,28 @@ import {
   PlayerWithCatalogData,
 } from './types';
 
+function normalizeMetricLabels(def: MetricDefinition): {
+  label: string;
+  shortLabel: string;
+} {
+  if (def.key === 'clean_sheets') {
+    return {
+      label: 'Jogos sem Vazar',
+      shortLabel: 'Sem Vazar',
+    };
+  }
+  if (def.key === 'clean_sheets_pct' || def.key === 'clean_sheet_rate') {
+    return {
+      label: '% Jogos sem Vazar',
+      shortLabel: '% Sem Vazar',
+    };
+  }
+  return {
+    label: def.label,
+    shortLabel: def.short_label,
+  };
+}
+
 function resolveStatsForScope(
   playerData: PlayerWithCatalogData,
   scope: ScopeSelection
@@ -63,6 +85,11 @@ function extractRawMetricValue(
     return { value: (num / den) * multiplier, nullReason: null };
   };
 
+  const goalContributions =
+    stats.goals === null && stats.assists === null
+      ? null
+      : (stats.goals ?? 0) + (stats.assists ?? 0);
+
   switch (metricKey) {
     case 'matches':
       return { value: stats.matches, nullReason: stats.matches === null ? 'no_history' : null };
@@ -72,6 +99,8 @@ function extractRawMetricValue(
       return { value: stats.goals, nullReason: stats.goals === null ? 'no_history' : null };
     case 'assists':
       return { value: stats.assists, nullReason: stats.assists === null ? 'no_history' : null };
+    case 'goal_contributions':
+      return { value: goalContributions, nullReason: goalContributions === null ? 'no_history' : null };
     case 'clean_sheets':
       return { value: stats.clean_sheets, nullReason: stats.clean_sheets === null ? 'no_history' : null };
     case 'goals_conceded':
@@ -90,6 +119,8 @@ function extractRawMetricValue(
       return safeDiv(stats.goals, stats.matches, 1, false);
     case 'assists_per_match':
       return safeDiv(stats.assists, stats.matches, 1, false);
+    case 'goal_contributions_per_match':
+      return safeDiv(goalContributions, stats.matches, 1, false);
     case 'clean_sheets_pct':
       return safeDiv(stats.clean_sheets, stats.matches, 100, false);
     case 'goals_conceded_per_match':
@@ -102,6 +133,8 @@ function extractRawMetricValue(
       return safeDiv(stats.goals, stats.minutes, 90, true);
     case 'assists_per_90':
       return safeDiv(stats.assists, stats.minutes, 90, true);
+    case 'goal_contributions_per_90':
+      return safeDiv(goalContributions, stats.minutes, 90, true);
     case 'goals_conceded_per_90':
       return safeDiv(stats.goals_conceded, stats.minutes, 90, true);
     case 'saves_per_90':
@@ -122,6 +155,7 @@ function buildMetricRow(params: {
   contextLabel?: string;
 }): ComparisonMetricRow {
   const { def, statsA, statsB, benchmark, isHybridScope, contextLabel } = params;
+  const { label, shortLabel } = normalizeMetricLabels(def);
   const extractedA = extractRawMetricValue(statsA, def.key);
   const extractedB = extractRawMetricValue(statsB, def.key);
 
@@ -148,9 +182,10 @@ function buildMetricRow(params: {
   const benchmarkMissing = !hasValidBenchmark;
 
   if (isComparable && rawA !== null && rawB !== null) {
-    const ceiling = hasValidBenchmark && benchmark
-      ? Math.max(benchmark.max_val, rawA, rawB)
-      : Math.max(rawA, rawB);
+    const ceiling =
+      hasValidBenchmark && benchmark
+        ? Math.max(benchmark.max_val, rawA, rawB)
+        : Math.max(rawA, rawB);
 
     if (ceiling > 0) {
       barWidthA = Math.min(100, Math.round((rawA / ceiling) * 100));
@@ -163,8 +198,8 @@ function buildMetricRow(params: {
 
   return {
     metricKey: def.key,
-    label: def.label,
-    shortLabel: def.short_label,
+    label,
+    shortLabel,
     unit: def.unit,
     rawA,
     rawB,
@@ -198,7 +233,11 @@ function selectMetricsForScale(
       return !def.is_rate || def.key === 'win_rate_pct';
     }
     if (scale === 'perMatch') {
-      return def.key.endsWith('_per_match') || def.key === 'clean_sheets_pct' || def.key === 'win_rate_pct';
+      return (
+        def.key.endsWith('_per_match') ||
+        def.key === 'clean_sheets_pct' ||
+        def.key === 'win_rate_pct'
+      );
     }
     return def.key.endsWith('_per_90');
   });
@@ -213,6 +252,8 @@ export function buildComparison(input: ComparisonInput): ComparisonResult {
 
   const statsA = resolveStatsForScope(playerA, scopeA);
   const statsB = resolveStatsForScope(playerB, scopeB);
+  const titlesCountA = playerA.honors.length;
+  const titlesCountB = playerB.honors.length;
 
   const mode =
     playerA.player.position === playerB.player.position
@@ -273,16 +314,20 @@ export function buildComparison(input: ComparisonInput): ComparisonResult {
   const nameA = playerA.player.nickname ?? playerA.player.name;
   const nameB = playerB.player.nickname ?? playerB.player.name;
 
-const radar = buildRadar({
+  const radar = buildRadar({
     mode,
     scale,
     isHybridScope,
     scopeType,
+    scopeA,
+    scopeB,
     position: playerA.player.position,
     rows: headToHeadRows,
     allRows: allRowsMap,
     statsA,
     statsB,
+    titlesA: titlesCountA,
+    titlesB: titlesCountB,
     metricDefinitions,
     benchmarks,
     nameA,
@@ -298,9 +343,6 @@ const radar = buildRadar({
           nameB,
           playerB.player.position
         );
-
-  const titlesCountA = playerA.honors.length;
-  const titlesCountB = playerB.honors.length;
 
   let crossPositionData: ComparisonResult['crossPositionData'] = null;
   if (mode === 'cross_position') {
